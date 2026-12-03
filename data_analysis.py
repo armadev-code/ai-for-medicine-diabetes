@@ -49,3 +49,31 @@ for i, column in enumerate(columns, 1):
 
 plt.tight_layout()
 plt.show()
+
+
+
+
+# Correlation Analysis
+correlation_df = df.copy()
+
+correlation_df[["Insulin", "BMI"]] = (
+    correlation_df[["Insulin", "BMI"]]
+    .replace(0, float("nan"))
+)
+
+correlation_matrix = correlation_df.corr()
+
+plt.figure(figsize=(10, 7))
+
+sns.heatmap(
+    correlation_matrix,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f",
+    vmin=-1,
+    vmax=1
+)
+
+plt.title("Correlation Matrix")
+plt.tight_layout()
+plt.show()
