@@ -17,3 +17,12 @@ print(df.info())
 # Temel istatistikler
 print("\nStatistical Summary:")
 print(df.describe())
+
+
+# Missing Values Analysis
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# Zero Values Analysis
+print("\nZero Values:")
+print((df == 0).sum())
