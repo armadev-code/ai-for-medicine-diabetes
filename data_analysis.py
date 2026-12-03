@@ -92,3 +92,18 @@ plt.tight_layout()
 plt.show()
 
 plt.show()
+
+
+
+# Class Distribution Analysis
+plt.figure(figsize=(7, 5))
+
+sns.countplot(data=df, x="Outcome")
+
+plt.title("Diabetes Class Distribution")
+plt.xlabel("Outcome")
+plt.ylabel("Count")
+plt.xticks([0, 1], ["Negative", "Positive"])
+
+plt.tight_layout()
+plt.show()
