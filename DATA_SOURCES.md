@@ -26,8 +26,9 @@ in the `data/` directory.
 ### Limitations
 
 The dataset is based on self-reported survey responses
-and combines prediabetes and diabetes into a single
-positive class.
+The positive class represents self-reported diabetes.
+Prediabetes and pregnancy-only diabetes are included
+in the negative class.
 
 The model is intended for research purposes, not
 clinical diagnosis or prediction of future diabetes onset.
