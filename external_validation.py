@@ -1,3 +1,5 @@
+import joblib
+import sklearn
 from pathlib import Path
 import pandas as pd
 
@@ -96,3 +98,38 @@ evaluate_model("2015 Internal Test", X_test, y_test)
 
 # Temporal external validation
 evaluate_model("2017 External Validation", X_external, y_external)
+
+
+# Create model directory
+MODEL_DIR = Path("models")
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+# Store model and metadata
+model_artifact = {
+    "model": model,
+    "model_name": "Histogram Gradient Boosting",
+    "threshold": THRESHOLD,
+    "feature_names": X_train.columns.tolist(),
+    "target_column": TARGET_COL,
+    "training_year": 2015,
+    "external_validation_year": 2017,
+    "random_state": RANDOM_STATE,
+    "sklearn_version": sklearn.__version__
+}
+
+# Save trained model
+MODEL_PATH = MODEL_DIR / "diabetes_model.joblib"
+joblib.dump(model_artifact, MODEL_PATH)
+
+# Verify saved model
+loaded_artifact = joblib.load(MODEL_PATH)
+
+original_predictions = model.predict_proba(X_test)
+loaded_predictions = loaded_artifact["model"].predict_proba(X_test)
+
+assert (original_predictions == loaded_predictions).all()
+
+print("\nModel saved:", MODEL_PATH)
+print("Model verification: Successful")
+print("Decision threshold:", loaded_artifact["threshold"])
+print("Feature count:", len(loaded_artifact["feature_names"]))
