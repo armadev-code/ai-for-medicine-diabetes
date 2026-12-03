@@ -76,4 +76,19 @@ sns.heatmap(
 
 plt.title("Correlation Matrix")
 plt.tight_layout()
+
+# Outlier Analysis
+plt.figure(figsize=(15, 10))
+
+for i, column in enumerate(columns, 1):
+    plt.subplot(2, 3, i)
+
+    sns.boxplot(y=correlation_df[column])
+
+    plt.title(f"{column} Boxplot")
+    plt.ylabel(column)
+
+plt.tight_layout()
+plt.show()
+
 plt.show()
