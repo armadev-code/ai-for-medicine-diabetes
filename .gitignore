@@ -18,3 +18,7 @@ venv/
 # IDE settings
 .vscode/
 .idea/
+
+
+
+data/VBT_Diyabet_Veriler2.csv
