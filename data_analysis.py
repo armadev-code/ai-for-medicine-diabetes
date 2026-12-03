@@ -1,4 +1,6 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 # Veri setini yükle
 df = pd.read_csv("data/VBT_Diyabet_Veriler2.csv")
@@ -26,3 +28,24 @@ print(df.isnull().sum())
 # Zero Values Analysis
 print("\nZero Values:")
 print((df == 0).sum())
+
+
+
+
+# Numerical Features
+columns = ["Pregnancies", "Glucose", "Insulin", "BMI", "Age"]
+
+# Histogram Plots
+plt.figure(figsize=(15, 10))
+
+for i, column in enumerate(columns, 1):
+    plt.subplot(2, 3, i)
+
+    sns.histplot(df[column], bins=20, kde=True)
+
+    plt.title(f"{column} Distribution")
+    plt.xlabel(column)
+    plt.ylabel("Frequency")
+
+plt.tight_layout()
+plt.show()
