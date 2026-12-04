@@ -90,3 +90,43 @@ st.subheader("Sample Features")
 st.dataframe(
     sample.T.rename(columns={int(sample_index): "Value"})
 )
+
+
+
+# Prediction section
+st.divider()
+st.subheader("Prediction Results")
+
+if st.button("Run Prediction", type="primary"):
+
+    score = float(model.predict_proba(sample)[0, 1])
+    prediction = int(score >= threshold)
+
+    actual = int(
+        df.iloc[int(sample_index)][artifact["target_column"]]
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Model Score", f"{score:.4f}")
+    col2.metric("Decision Threshold", f"{threshold:.2f}")
+    col3.metric("Predicted Class", prediction)
+
+    st.progress(score)
+
+    if prediction == 1:
+        st.info("Model prediction: Positive class")
+    else:
+        st.info("Model prediction: Negative class")
+
+    st.write("Recorded class:", actual)
+
+    if prediction == actual:
+        st.success("Prediction matches the recorded class.")
+    else:
+        st.warning("Prediction differs from the recorded class.")
+
+    st.caption(
+        "The model score is not a calibrated clinical probability. "
+        "The recorded class is based on self-reported survey data."
+    )
