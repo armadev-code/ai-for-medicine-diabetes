@@ -349,21 +349,22 @@ elif page == "Research Explorer":
         explainer = load_explainer()
         shap_values = explainer(sample)
 
-        st.subheader("Automated Model Explanation")
+        
 
         explanation = generate_local_explanation(
             score=score,
             threshold=threshold,
             shap_values=shap_values[0].values,
             feature_names=feature_names,
-            feature_labels=FEATURE_LABELS
+            feature_labels=FEATURE_LABELS,
+            actual=actual
         )
 
         st.markdown(explanation)
 
         st.caption(
-            "This explanation is generated locally "
-            "using SHAP contributions."
+            "This interpretation is generated using "
+            "rule-based explanations of SHAP contributions."
         )
 
         shap.plots.waterfall(

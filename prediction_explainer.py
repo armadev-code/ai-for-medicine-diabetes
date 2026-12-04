@@ -1,6 +1,6 @@
 def generate_local_explanation(
     score, threshold, shap_values, feature_names,
-    feature_labels=None
+    feature_labels=None, actual=None
 ):
     feature_labels = feature_labels or {}
     prediction = int(score >= threshold)
@@ -11,46 +11,111 @@ def generate_local_explanation(
         reverse=True
     )
 
+    positive = [
+        (feature, value)
+        for feature, value in contributions
+        if value > 0
+    ][:5]
+
+    negative = [
+        (feature, value)
+        for feature, value in contributions
+        if value < 0
+    ][:5]
+
+    predicted_label = (
+        "Diabetes-positive class"
+        if prediction == 1
+        else "Diabetes-negative class"
+    )
+
     explanation = [
+        "### Classification Summary",
+        "",
         f"- **Model Score:** {score:.4f}",
         f"- **Decision Threshold:** {threshold:.2f}",
-        f"- **Predicted Class:** {prediction}",
+        f"- **Prediction:** {predicted_label}",
         "",
-        "**Top 5 Influential Features**",
+        "### Prediction Interpretation",
         ""
     ]
 
-    for feature, value in contributions[:5]:
-
-        label = feature_labels.get(feature, feature)
-
-        if value > 0:
-            direction = "increases"
-        elif value < 0:
-            direction = "decreases"
-        else:
-            direction = "does not change"
-
+    if prediction == 1:
         explanation.append(
-            f"- **{label}:** {direction} the raw model "
-            f"output (SHAP: {value:+.4f})."
+            "The model score meets or exceeds the decision "
+            "threshold. Therefore, this survey record is "
+            "classified into the diabetes-positive class."
+        )
+    else:
+        explanation.append(
+            "The model score is below the decision threshold. "
+            "Therefore, this survey record is classified "
+            "into the diabetes-negative class."
         )
 
-    explanation.append(
-        "\n**Scientific Limitations**\n"
-    )
+    explanation.extend([
+        "",
+        "### Factors Supporting the Positive Class",
+        ""
+    ])
 
-    explanation.append(
-        "- SHAP contributions explain model behavior, "
-        "not medical causality."
-    )
+    for feature, value in positive:
+        label = feature_labels.get(feature, feature)
 
-    explanation.append(
-        "- Model scores are not calibrated clinical probabilities."
-    )
+        explanation.append(
+            f"- **{label}:** pushes the model output "
+            f"toward the positive class ({value:+.4f})."
+        )
 
-    explanation.append(
-        "- Predictions should not be used for medical diagnosis."
-    )
+    if not positive:
+        explanation.append("No positive SHAP contributions.")
+
+    explanation.extend([
+        "",
+        "### Factors Supporting the Negative Class",
+        ""
+    ])
+
+    for feature, value in negative:
+        label = feature_labels.get(feature, feature)
+
+        explanation.append(
+            f"- **{label}:** pushes the model output "
+            f"toward the negative class ({value:+.4f})."
+        )
+
+    if not negative:
+        explanation.append("No negative SHAP contributions.")
+
+    if actual is not None:
+
+        explanation.extend([
+            "",
+            "### Comparison with Recorded Outcome",
+            ""
+        ])
+
+        if prediction == actual:
+            explanation.append(
+                "The model prediction matches the "
+                "recorded survey outcome."
+            )
+        else:
+            explanation.append(
+                "The model prediction differs from the "
+                "recorded survey outcome. This represents "
+                "a classification error."
+            )
+
+    explanation.extend([
+        "",
+        "### Scientific Limitations",
+        "",
+        "- The model classifies self-reported diabetes status.",
+        "- Model scores are not calibrated clinical probabilities.",
+        "- SHAP contributions do not establish medical causality.",
+        "- The model does not predict future diabetes onset.",
+        "- This result is not a medical diagnosis."
+    ])
 
     return "\n".join(explanation)
