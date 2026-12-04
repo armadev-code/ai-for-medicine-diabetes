@@ -65,3 +65,34 @@ plt.tight_layout()
 plt.savefig(FIGURE_DIR / "shap_beeswarm.png", dpi=300)
 plt.show()
 plt.close()
+
+
+
+# Individual prediction explanation
+sample_index = 0
+sample = X_sample.iloc[[sample_index]]
+
+score = model.predict_proba(sample)[0, 1]
+threshold = artifact["threshold"]
+prediction = int(score >= threshold)
+
+print("\nIndividual Prediction:")
+print("Model score:", round(score, 4))
+print("Threshold:", threshold)
+print("Predicted class:", prediction)
+
+# SHAP waterfall plot
+shap.plots.waterfall(
+    shap_values[sample_index],
+    max_display=15,
+    show=False
+)
+
+plt.tight_layout()
+plt.savefig(
+    FIGURE_DIR / "shap_waterfall.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+plt.show()
+plt.close()
