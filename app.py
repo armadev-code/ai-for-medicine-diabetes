@@ -6,6 +6,8 @@ import pandas as pd
 import shap
 import matplotlib.pyplot as plt
 
+from ai_explainer import generate_local_explanation
+
 BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "models/diabetes_model.joblib"
@@ -346,6 +348,23 @@ elif page == "Research Explorer":
 
         explainer = load_explainer()
         shap_values = explainer(sample)
+
+        st.subheader("Automated Model Explanation")
+
+        explanation = generate_local_explanation(
+            score=score,
+            threshold=threshold,
+            shap_values=shap_values[0].values,
+            feature_names=feature_names,
+            feature_labels=FEATURE_LABELS
+        )
+
+        st.markdown(explanation)
+
+        st.caption(
+            "This explanation is generated locally "
+            "using SHAP contributions."
+        )
 
         shap.plots.waterfall(
             shap_values[0],
