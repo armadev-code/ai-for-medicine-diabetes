@@ -1,5 +1,8 @@
 # Datasets
 data/*.csv
+!data/diabetes_binary_health_indicators_BRFSS2015.csv
+data/*.XPT
+data/*.xpt
 
 # Python cache
 __pycache__/
@@ -19,19 +22,6 @@ venv/
 .vscode/
 .idea/
 
-
-
-data/VBT_Diyabet_Veriler2.csv
-
-
-data/*.XPT
-data/*.xpt
-
-
-
 # Local reference documents
 references/*.pdf
 data/references/*.pdf
-
-
-data/diabetes_external_2017.csv
