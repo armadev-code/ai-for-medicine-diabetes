@@ -1,0 +1,110 @@
+{
+    "model_name": "Histogram Gradient Boosting",
+    "model_path": "models\\diabetes_model.joblib",
+    "shap_version": "0.54.1",
+    "random_state": 42,
+    "decision_threshold": 0.6,
+    "feature_count": 21,
+    "feature_names": [
+        "HighBP",
+        "HighChol",
+        "CholCheck",
+        "BMI",
+        "Smoker",
+        "Stroke",
+        "HeartDiseaseorAttack",
+        "PhysActivity",
+        "Fruits",
+        "Veggies",
+        "HvyAlcoholConsump",
+        "AnyHealthcare",
+        "NoDocbcCost",
+        "GenHlth",
+        "MentHlth",
+        "PhysHlth",
+        "DiffWalk",
+        "Sex",
+        "Age",
+        "Education",
+        "Income"
+    ],
+    "sampling_method": "Simple random sampling without replacement",
+    "internal_source": "2015 reserved test set",
+    "external_source": "2017 external validation dataset",
+    "internal_sample_size": 1000,
+    "external_sample_size": 1000,
+    "internal_sample_positive_fraction": 0.138,
+    "external_sample_positive_fraction": 0.139,
+    "shap_output_space": "Raw model output (log-odds)",
+    "internal_additivity_max_error": 7.105427357601002e-15,
+    "external_additivity_max_error": 7.993605777301127e-15,
+    "rank_correlation": 0.9909090909090907,
+    "shared_top5_features": [
+        "Age",
+        "BMI",
+        "GenHlth",
+        "HighBP",
+        "HighChol"
+    ],
+    "top5_overlap_count": 5,
+    "internal_sample_outcomes": {
+        "true_negative": 695,
+        "true_positive": 98,
+        "false_positive": 167,
+        "false_negative": 40
+    },
+    "individual_examples": [
+        {
+            "example": "individual_example",
+            "dataset_row": 148493,
+            "model_score": 0.3378648058965372,
+            "threshold": 0.6,
+            "recorded_class": 0,
+            "predicted_class": 0,
+            "base_value": -0.8247333712583002,
+            "raw_model_output": -0.6728239228728583
+        },
+        {
+            "example": "true_negative",
+            "dataset_row": 148493,
+            "model_score": 0.3378648058965372,
+            "threshold": 0.6,
+            "recorded_class": 0,
+            "predicted_class": 0,
+            "base_value": -0.8247333712583002,
+            "raw_model_output": -0.6728239228728583
+        },
+        {
+            "example": "true_positive",
+            "dataset_row": 246239,
+            "model_score": 0.6968755732751541,
+            "threshold": 0.6,
+            "recorded_class": 1,
+            "predicted_class": 1,
+            "base_value": -0.8247333712583002,
+            "raw_model_output": 0.8324635068121815
+        },
+        {
+            "example": "false_positive",
+            "dataset_row": 109288,
+            "model_score": 0.8551304294049884,
+            "threshold": 0.6,
+            "recorded_class": 0,
+            "predicted_class": 1,
+            "base_value": -0.8247333712583002,
+            "raw_model_output": 1.775420181836014
+        },
+        {
+            "example": "false_negative",
+            "dataset_row": 53997,
+            "model_score": 0.04941661138984366,
+            "threshold": 0.6,
+            "recorded_class": 1,
+            "predicted_class": 0,
+            "base_value": -0.8247333712583002,
+            "raw_model_output": -2.956789258767857
+        }
+    ],
+    "survey_weights_used": false,
+    "clinical_validation": false
+}
