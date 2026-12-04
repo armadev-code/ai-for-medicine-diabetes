@@ -1,5 +1,7 @@
+
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -7,46 +9,20 @@ import seaborn as sns
 
 # 1. Configuration
 
-DATA_PATH = Path(
-    "data/diabetes_binary_health_indicators_BRFSS2015.csv"
+BASE_DIR = Path(__file__).resolve().parent
+
+DATA_PATH = (
+    BASE_DIR / "data/diabetes_binary_health_indicators_BRFSS2015.csv"
 )
+
+FIGURE_DIR = BASE_DIR / "reports/figures/eda"
+FIGURE_DIR.mkdir(parents=True, exist_ok=True)
 
 TARGET_COL = "Diabetes_binary"
 
+SHOW_PLOTS = True
 
-# 2. Load Dataset
-
-df = pd.read_csv(DATA_PATH)
-
-print("\nFirst 5 Rows:")
-print(df.head())
-
-print("\nDataset Shape:")
-print(df.shape)
-
-print("\nDataset Info:")
-df.info()
-
-print("\nStatistical Summary:")
-print(df.describe().T)
-
-
-# 3. Data Quality Analysis
-
-print("\nMissing Values:")
-print(df.isnull().sum())
-
-print("\nDuplicate Rows:")
-print(df.duplicated().sum())
-
-print("\nDuplicate Percentage:")
-print(f"{df.duplicated().mean() * 100:.2f}%")
-
-print("\nUnique Value Counts:")
-print(df.nunique())
-
-
-# 4. Feature Groups
+sns.set_theme(style="whitegrid")
 
 numerical_columns = [
     "BMI",
@@ -62,13 +38,155 @@ ordinal_columns = [
 ]
 
 binary_columns = [
-    column for column in df.columns
-    if column != TARGET_COL
-    and df[column].nunique() == 2
+    "HighBP",
+    "HighChol",
+    "CholCheck",
+    "Smoker",
+    "Stroke",
+    "HeartDiseaseorAttack",
+    "PhysActivity",
+    "Fruits",
+    "Veggies",
+    "HvyAlcoholConsump",
+    "AnyHealthcare",
+    "NoDocbcCost",
+    "DiffWalk",
+    "Sex",
 ]
 
+FEATURE_COLS = (
+    numerical_columns
+    + ordinal_columns
+    + binary_columns
+)
 
-# 5. Numerical Feature Distributions
+required_columns = FEATURE_COLS + [TARGET_COL]
+
+
+# 2. Figure Saving Function
+
+def save_figure(filename):
+
+    plt.tight_layout()
+
+    output_path = FIGURE_DIR / filename
+
+    plt.savefig(
+        output_path,
+        dpi=200,
+        bbox_inches="tight"
+    )
+
+    print(f"Figure saved: {output_path}")
+
+    if SHOW_PLOTS:
+        plt.show()
+
+    plt.close()
+
+
+# 3. Load Dataset
+
+df = pd.read_csv(DATA_PATH)
+
+missing_columns = [
+    column for column in required_columns
+    if column not in df.columns
+]
+
+if missing_columns:
+    raise ValueError(
+        f"Missing columns: {missing_columns}"
+    )
+
+df = df[required_columns].copy()
+
+print("\n--- First 5 Rows ---")
+print(df.head())
+
+print("\n--- Dataset Shape ---")
+print(df.shape)
+
+print("\n--- Dataset Info ---")
+df.info()
+
+print("\n--- Statistical Summary ---")
+print(df.describe().T)
+
+
+# 4. Data Quality Analysis
+
+print("\n--- Missing Values ---")
+print(df.isnull().sum())
+
+print("\n--- Duplicate Rows ---")
+print(df.duplicated().sum())
+
+print("\n--- Duplicate Percentage ---")
+print(f"{df.duplicated().mean() * 100:.2f}%")
+
+print("\n--- Duplicate Feature Rows ---")
+print(df.duplicated(subset=FEATURE_COLS).sum())
+
+print("\n--- Unique Value Counts ---")
+print(df.nunique())
+
+if df.isnull().any().any():
+    raise ValueError("Missing values detected.")
+
+for column in required_columns:
+
+    if not pd.api.types.is_numeric_dtype(df[column]):
+        raise ValueError(
+            f"Non-numeric column: {column}"
+        )
+
+    if not np.isfinite(df[column]).all():
+        raise ValueError(
+            f"Non-finite values in {column}"
+        )
+
+
+# 5. Feature Value Validation
+
+feature_ranges = {
+    "BMI": (12, 98),
+    "MentHlth": (0, 30),
+    "PhysHlth": (0, 30),
+    "GenHlth": (1, 5),
+    "Age": (1, 13),
+    "Education": (1, 6),
+    "Income": (1, 8),
+}
+
+for feature, limits in feature_ranges.items():
+
+    minimum, maximum = limits
+
+    valid = (
+        df[feature].between(minimum, maximum)
+        & (df[feature] % 1 == 0)
+    )
+
+    if not valid.all():
+        raise ValueError(
+            f"Invalid values detected in {feature}"
+        )
+
+for feature in binary_columns:
+
+    if not df[feature].isin([0, 1]).all():
+        raise ValueError(
+            f"Invalid binary values in {feature}"
+        )
+
+if set(df[TARGET_COL].unique()) != {0, 1}:
+    raise ValueError("Invalid target classes.")
+
+print("\nData validation completed successfully.")
+
+
+# 6. Numerical Feature Distributions
 
 plt.figure(figsize=(15, 5))
 
@@ -76,19 +194,21 @@ for i, column in enumerate(numerical_columns, 1):
 
     plt.subplot(1, 3, i)
 
-    sns.histplot(df[column], bins=30)
+    sns.histplot(
+        df[column],
+        discrete=True
+    )
 
     plt.title(f"{column} Distribution")
     plt.xlabel(column)
     plt.ylabel("Frequency")
 
-plt.tight_layout()
-plt.show()
+save_figure("numerical_distributions.png")
 
 
-# 6. Ordinal Feature Distributions
+# 7. Ordinal Feature Distributions
 
-plt.figure(figsize=(12, 8))
+plt.figure(figsize=(14, 9))
 
 for i, column in enumerate(ordinal_columns, 1):
 
@@ -100,36 +220,50 @@ for i, column in enumerate(ordinal_columns, 1):
     plt.xlabel(column)
     plt.ylabel("Count")
 
-plt.tight_layout()
-plt.show()
+save_figure("ordinal_distributions.png")
 
 
-# 7. Binary Feature Distributions
+# 8. Binary Feature Distributions
 
-plt.figure(figsize=(16, 14))
+fig, axes = plt.subplots(
+    4, 4,
+    figsize=(18, 14)
+)
 
-for i, column in enumerate(binary_columns, 1):
+axes = axes.flatten()
 
-    plt.subplot(4, 4, i)
+for i, column in enumerate(binary_columns):
 
-    sns.countplot(data=df, x=column)
+    counts = (
+        df[column]
+        .value_counts()
+        .reindex([0, 1], fill_value=0)
+    )
 
-    plt.title(column)
-    plt.xlabel("Value")
-    plt.ylabel("Count")
+    bars = axes[i].bar(
+        ["0", "1"],
+        counts.values,
+        color="steelblue"
+    )
 
-plt.tight_layout()
-plt.show()
+    axes[i].bar_label(bars, padding=3)
+    axes[i].set_title(column)
+    axes[i].set_ylabel("Count")
+    axes[i].margins(y=0.15)
 
+for i in range(len(binary_columns), len(axes)):
+    axes[i].set_visible(False)
 
-# 8. Correlation Analysis
+save_figure("binary_distributions.png")
 
-correlation_matrix = df.corr()
+# 9. Pearson Correlation Analysis
+
+pearson_matrix = df.corr(method="pearson")
 
 plt.figure(figsize=(18, 14))
 
 sns.heatmap(
-    correlation_matrix,
+    pearson_matrix,
     annot=True,
     cmap="coolwarm",
     fmt=".2f",
@@ -138,38 +272,66 @@ sns.heatmap(
     annot_kws={"size": 8}
 )
 
-plt.title("Correlation Matrix")
-plt.tight_layout()
-plt.show()
+plt.title("Pearson Correlation Matrix")
+
+save_figure("pearson_correlation_matrix.png")
 
 
-# 9. Target Correlation Analysis
+# 10. Spearman Correlation Analysis
 
-target_correlations = (
-    correlation_matrix[TARGET_COL]
-    .drop(TARGET_COL)
-    .sort_values()
+spearman_matrix = df.corr(method="spearman")
+
+plt.figure(figsize=(18, 14))
+
+sns.heatmap(
+    spearman_matrix,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f",
+    vmin=-1,
+    vmax=1,
+    annot_kws={"size": 8}
 )
 
-print("\nTarget Correlations:")
-print(target_correlations)
+plt.title("Spearman Correlation Matrix")
 
-plt.figure(figsize=(10, 9))
+save_figure("spearman_correlation_matrix.png")
+
+
+# 11. Target Correlation Comparison
+
+target_correlations = pd.DataFrame({
+    "Pearson": pearson_matrix[TARGET_COL],
+    "Spearman": spearman_matrix[TARGET_COL]
+})
+
+target_correlations = (
+    target_correlations
+    .drop(TARGET_COL)
+    .sort_values("Pearson")
+)
+
+print("\n--- Target Correlations ---")
+print(target_correlations.round(4))
 
 target_correlations.plot(
     kind="barh",
-    color="steelblue"
+    figsize=(12, 10),
+    color=["steelblue", "darkorange"]
 )
 
-plt.title("Feature Correlations with Diabetes Status")
-plt.xlabel("Pearson Correlation")
+plt.title(
+    "Feature Correlations with Recorded Diabetes Status"
+)
+
+plt.xlabel("Correlation Coefficient")
 plt.ylabel("Features")
 plt.axvline(0, color="black")
-plt.tight_layout()
-plt.show()
+
+save_figure("target_correlation_comparison.png")
 
 
-# 10. Outlier Analysis
+# 12. Numerical Feature Boxplots
 
 plt.figure(figsize=(12, 5))
 
@@ -182,33 +344,102 @@ for i, column in enumerate(numerical_columns, 1):
     plt.title(f"{column} Boxplot")
     plt.ylabel(column)
 
-plt.tight_layout()
-plt.show()
+save_figure("numerical_boxplots.png")
+
+print("\n--- Numerical Feature Ranges ---")
+print(df[numerical_columns].agg(["min", "max"]))
 
 
-# 11. Class Distribution Analysis
+# 13. Class Distribution Analysis
 
-print("\nClass Distribution:")
-print(df[TARGET_COL].value_counts())
-
-print("\nClass Percentages:")
-print(df[TARGET_COL].value_counts(normalize=True) * 100)
-
-plt.figure(figsize=(7, 5))
-
-ax = sns.countplot(data=df, x=TARGET_COL)
-
-for container in ax.containers:
-    ax.bar_label(container)
-
-plt.title("Diabetes Class Distribution")
-plt.xlabel("Diabetes Status")
-plt.ylabel("Count")
-
-plt.xticks(
-    [0, 1],
-    ["Negative", "Positive"]
+class_counts = (
+    df[TARGET_COL]
+    .value_counts()
+    .reindex([0, 1], fill_value=0)
 )
 
-plt.tight_layout()
-plt.show()
+class_percentages = (
+    class_counts / len(df) * 100
+)
+
+print("\n--- Class Distribution ---")
+print(class_counts)
+
+print("\n--- Class Percentages ---")
+print(class_percentages.round(4))
+
+fig, ax = plt.subplots(figsize=(8, 5))
+
+bars = ax.bar(
+    ["Negative (0)", "Positive (1)"],
+    class_counts.values,
+    color=["steelblue", "darkorange"]
+)
+
+labels = [
+    f"{count:,} ({percentage:.2f}%)"
+    for count, percentage in zip(
+        class_counts.values,
+        class_percentages.values
+    )
+]
+
+ax.bar_label(bars, labels=labels, padding=5)
+ax.margins(y=0.15)
+
+plt.title("Recorded Diabetes Class Distribution")
+plt.xlabel("Recorded Class")
+plt.ylabel("Count")
+
+save_figure("class_distribution.png")
+
+# 14. Scientific Limitations
+
+print("\n--- Scientific Limitations ---")
+
+print(
+    "- Correlation does not establish causality."
+)
+
+print(
+    "- Pearson measures linear association."
+)
+
+print(
+    "- Spearman measures rank-based association."
+)
+
+print(
+    "- Boxplot outliers are not necessarily invalid records."
+)
+
+print(
+    "- Identical survey responses may represent different people."
+)
+
+print(
+    "- Duplicate rows were retained."
+)
+
+print(
+    "- The dataset contains self-reported survey information."
+)
+
+print(
+    "- Class percentages are unweighted dataset proportions."
+)
+
+print(
+    "- Exploratory analysis includes the full 2015 dataset."
+)
+
+print(
+    "- The analysis includes records used in internal testing."
+)
+
+print(
+    "- These results do not establish clinical validity."
+)
+
+print("\nData analysis completed successfully.")
+print(f"Figures directory: {FIGURE_DIR}")
