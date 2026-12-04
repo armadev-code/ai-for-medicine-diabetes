@@ -351,46 +351,21 @@ ai-for-medicine-diabetes/
 └── .gitignore
 ```
 
-## 10. References and AI Disclosure
+## 10. References and AI Usage Disclosure
 
-### Data Sources
+### References
 
-- [CDC BRFSS 2015 Survey Data and Documentation](https://www.cdc.gov/brfss/annual_data/annual_2015.html)
-- [CDC BRFSS 2017 Survey Data and Documentation](https://www.cdc.gov/brfss/annual_data/annual_2017.html)
-- [Alex Teboul — Diabetes Health Indicators Dataset](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset)
-- [Alex Teboul — Dataset Preparation Notebook](https://www.kaggle.com/code/alexteboul/diabetes-health-indicators-dataset-notebook)
-- [UCI — CDC Diabetes Health Indicators](https://doi.org/10.24432/C53919)
+Complete dataset citations, scientific references, model implementations, software libraries, and third-party attributions are documented in [REFERENCES.md](REFERENCES.md).
 
-### Scientific References
-
-- Pedregosa et al. (2011). [Scikit-learn: Machine Learning in Python](https://jmlr.org/papers/v12/pedregosa11a.html).
-- Friedman (2001). [Greedy Function Approximation: A Gradient Boosting Machine](https://doi.org/10.1214/aos/1013203451).
-- Lundberg & Lee (2017). [A Unified Approach to Interpreting Model Predictions](https://arxiv.org/abs/1705.07874).
-- Lundberg et al. (2020). [From Local Explanations to Global Understanding with Explainable AI for Trees](https://doi.org/10.1038/s42256-019-0138-9).
-- Saito & Rehmsmeier (2015). [Precision-Recall Evaluation for Imbalanced Datasets](https://doi.org/10.1371/journal.pone.0118432).
-- Efron (1979). [Bootstrap Methods: Another Look at the Jackknife](https://doi.org/10.1214/aos/1176344552).
-
-### Software and Model Implementations
-
-All machine learning algorithms use existing [scikit-learn](https://scikit-learn.org/) implementations.
-
-Other software resources include [Python](https://www.python.org/), [pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/), [SHAP](https://shap.readthedocs.io/), [Streamlit](https://streamlit.io/), [Matplotlib](https://matplotlib.org/), [Seaborn](https://seaborn.pydata.org/), [joblib](https://joblib.readthedocs.io/), and [Shields.io](https://shields.io/).
+Detailed dataset provenance, preprocessing, and licensing information is available in [DATA_SOURCES.md](DATA_SOURCES.md).
 
 ### AI Usage Disclosure
 
-OpenAI ChatGPT was used to assist with research planning, code generation, debugging, statistical analysis implementation, testing, documentation, dashboard development, and logo generation.
+OpenAI ChatGPT was used to assist with research planning, code generation, debugging, statistical analysis, testing, documentation, dashboard development, and logo generation.
 
-The developer executed the research pipeline, inspected the results, performed manual application checks, and managed the repository.
+All reported evaluation metrics were obtained from executed research scripts.
 
-Reported metrics originate from executed evaluation scripts. The trained classifier and deterministic SHAP explanations do not depend on an external generative AI service.
-
-### Data Licensing
-
-The processed 2015 dataset is listed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) on Kaggle.
-
-The 2017 dataset must be obtained directly from the CDC. Redistribution permissions for the processed 2017 dataset have not been independently verified.
-
-Third-party software remains subject to its respective licenses.
+The trained classifier and deterministic SHAP-based explanations do not require an external generative AI API.
 
 ---
 
@@ -400,4 +375,4 @@ Third-party software remains subject to its respective licenses.
 
 Developed for the AI for Medicine Hackathon 2026.
 
-**Disclaimer:** This project is exclusively intended for research and educational purposes. It is not a medical device or clinical decision-support system.
+**Disclaimer:** This project is intended exclusively for research and educational purposes. It is not a medical device or clinical decision-support system.
