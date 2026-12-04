@@ -1,0 +1,2 @@
+# Preserve dataset bytes for SHA-256 verification
+data/diabetes_binary_health_indicators_BRFSS2015.csv -text
