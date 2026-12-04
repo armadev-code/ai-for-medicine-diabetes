@@ -2,6 +2,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 import shap
+import matplotlib.pyplot as plt
 
 MODEL_PATH = Path("models/diabetes_model.joblib")
 DATA_PATH = Path("data/diabetes_binary_health_indicators_BRFSS2015.csv")
@@ -29,3 +30,38 @@ print("SHAP integration successful.")
 print("Sample count:", len(X_sample))
 print("Feature count:", len(feature_names))
 print("SHAP values shape:", shap_values.values.shape)
+
+
+
+# Global feature importance
+feature_importance = pd.DataFrame({
+    "Feature": feature_names,
+    "Importance": abs(shap_values.values).mean(axis=0)
+})
+
+feature_importance = feature_importance.sort_values(
+    by="Importance", ascending=False
+)
+
+print("\nGlobal SHAP Feature Importance:")
+print(feature_importance.to_string(index=False))
+
+
+
+# Create output directory
+FIGURE_DIR = Path("reports/figures")
+FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+
+# SHAP bar plot
+shap.plots.bar(shap_values, max_display=21, show=False)
+plt.tight_layout()
+plt.savefig(FIGURE_DIR / "shap_bar.png", dpi=300)
+plt.show()
+plt.close()
+
+# SHAP beeswarm plot
+shap.plots.beeswarm(shap_values, max_display=21, show=False)
+plt.tight_layout()
+plt.savefig(FIGURE_DIR / "shap_beeswarm.png", dpi=300)
+plt.show()
+plt.close()
