@@ -6,7 +6,7 @@ import pandas as pd
 import shap
 import matplotlib.pyplot as plt
 
-from ai_explainer import generate_local_explanation
+from prediction_explainer import generate_local_explanation
 
 BASE_DIR = Path(__file__).resolve().parent
 
