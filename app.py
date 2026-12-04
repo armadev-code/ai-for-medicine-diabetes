@@ -49,3 +49,44 @@ col1, col2, col3 = st.columns(3)
 col1.metric("Model", artifact["model_name"])
 col2.metric("Features", len(feature_names))
 col3.metric("Threshold", threshold)
+
+
+
+# Dataset loading
+DATA_PATH = (
+    Path(__file__).resolve().parent
+    / "data/diabetes_binary_health_indicators_BRFSS2015.csv"
+)
+
+
+@st.cache_data
+def load_data():
+    return pd.read_csv(DATA_PATH)
+
+
+df = load_data()
+
+# Research sample selection
+st.divider()
+st.subheader("Research Sample Selection")
+
+st.write(
+    "Select a sample from the CDC BRFSS dataset "
+    "to explore the model's predictions."
+)
+
+sample_index = st.number_input(
+    "Sample ID",
+    min_value=0,
+    max_value=len(df) - 1,
+    value=0,
+    step=1
+)
+
+sample = df.iloc[[int(sample_index)]][feature_names]
+
+st.subheader("Sample Features")
+
+st.dataframe(
+    sample.T.rename(columns={int(sample_index): "Value"})
+)
