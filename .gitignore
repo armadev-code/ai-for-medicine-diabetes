@@ -31,6 +31,7 @@ data/*.xpt
 
 # Local reference documents
 references/*.pdf
+data/references/*.pdf
 
 
 data/diabetes_external_2017.csv
