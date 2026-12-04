@@ -2,6 +2,8 @@ from pathlib import Path
 import streamlit as st
 import joblib
 import pandas as pd
+import shap
+import matplotlib.pyplot as plt
 
 st.set_page_config(
     page_title="AI for Medicine",
@@ -23,6 +25,12 @@ artifact = load_model()
 model = artifact["model"]
 feature_names = artifact["feature_names"]
 threshold = artifact["threshold"]
+@st.cache_resource
+def load_explainer():
+    return shap.TreeExplainer(model)
+
+
+explainer = load_explainer()
 
 # Application header
 st.title("AI for Medicine")
@@ -129,4 +137,33 @@ if st.button("Run Prediction", type="primary"):
     st.caption(
         "The model score is not a calibrated clinical probability. "
         "The recorded class is based on self-reported survey data."
+    )
+        # SHAP explanation
+    st.divider()
+    st.subheader("Prediction Explanation")
+
+    st.write(
+        "Explore how individual features contributed "
+        "to the model's prediction."
+    )
+
+    shap_values = explainer(sample)
+
+    # Waterfall plot
+    shap.plots.waterfall(
+        shap_values[0],
+        max_display=15,
+        show=False
+    )
+
+    fig = plt.gcf()
+    fig.tight_layout()
+
+    st.pyplot(fig)
+    plt.close(fig)
+
+    st.caption(
+        "Red indicates positive contributions and blue "
+        "indicates negative contributions to the raw model output. "
+        "SHAP values do not establish causality."
     )
