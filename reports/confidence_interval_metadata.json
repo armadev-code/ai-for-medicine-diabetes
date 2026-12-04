@@ -1,0 +1,52 @@
+{
+    "model_name": "Histogram Gradient Boosting",
+    "model_sha256": "8318565edcbc541d94d0fdb4d33b3fc23a5c034ac99834fd56f2adcdbe1c7781",
+    "decision_threshold": 0.6,
+    "random_state": 42,
+    "bootstrap_iterations": 1000,
+    "confidence_level": 0.95,
+    "confidence_interval_method": "Percentile bootstrap",
+    "internal_records": 50736,
+    "external_records": 275854,
+    "minimum_group_size": 100,
+    "minimum_class_size": 30,
+    "overall_metric_rows": 22,
+    "subgroup_metric_rows": 448,
+    "skipped_groups": 2,
+    "valid_interval_rows": 470,
+    "dataset_fingerprints": {
+        "training_dataset_sha256": "19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0",
+        "external_dataset_sha256": "aa82f13adc4e040629529dffbcf4fd9df1695c72b3af9eeb8c6a69257582a5df"
+    },
+    "split_fingerprints": {
+        "training_indices_sha256": "d667c32394cdc328094167162787fa7c1b2fae26373681d9b206225ca8ecea39",
+        "test_indices_sha256": "dfea04cd7fd2628dc914d946ef776c5029835f1bb92e1b87bf2e03dd8f3b6362"
+    },
+    "dataset_verification_passed": true,
+    "split_verification_passed": true,
+    "model_retrained": false,
+    "survey_weights_used": false,
+    "survey_design_accounted_for": false,
+    "multiple_comparison_adjustment": false,
+    "clinical_validation": false,
+    "execution_time_seconds": 158.52,
+    "scientific_limitations": [
+        "Confidence intervals describe conditional evaluation-sample uncertainty.",
+        "The trained model and classification threshold remain fixed.",
+        "Training and hyperparameter selection uncertainty are not included.",
+        "Bootstrap resampling assumes independent evaluation records.",
+        "Complex BRFSS survey design and survey weights are not incorporated.",
+        "Feature-identical records may represent distinct or dependent observations.",
+        "Percentile bootstrap intervals may have imperfect coverage.",
+        "Small subgroup estimates may remain unstable.",
+        "Low-support subgroups are excluded from interval estimation.",
+        "Subgroup ROC-AUC and Average Precision intervals are not calculated.",
+        "No multiple-comparison adjustment was applied.",
+        "Individual intervals do not constitute formal tests of subgroup differences.",
+        "Internal and external evaluation datasets were previously inspected.",
+        "External data preparation uses complete-case analysis.",
+        "Model scores are not calibrated clinical probabilities.",
+        "The analysis does not establish clinical validity.",
+        "Results are intended for research and educational purposes only."
+    ]
+}
