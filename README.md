@@ -367,6 +367,15 @@ All reported evaluation metrics were obtained from executed research scripts.
 
 The trained classifier and deterministic SHAP-based explanations do not require an external generative AI API.
 
+
+### License
+
+The original project source code is licensed under the
+[MIT License](LICENSE).
+
+Third-party datasets and software remain subject to
+their respective licenses.
+
 ---
 
 **DiaNexora — Explainable AI for Diabetes Classification**
