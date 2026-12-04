@@ -1,0 +1,69 @@
+{
+    "selected_model": "Histogram Gradient Boosting",
+    "best_parameters": {
+        "min_samples_leaf": 50,
+        "max_leaf_nodes": 31,
+        "max_iter": 200,
+        "learning_rate": 0.1,
+        "l2_regularization": 1.0
+    },
+    "all_best_parameters": {
+        "Histogram Gradient Boosting": {
+            "min_samples_leaf": 50,
+            "max_leaf_nodes": 31,
+            "max_iter": 200,
+            "learning_rate": 0.1,
+            "l2_regularization": 1.0
+        },
+        "Random Forest": {
+            "n_estimators": 150,
+            "min_samples_split": 2,
+            "min_samples_leaf": 10,
+            "max_features": "log2",
+            "max_depth": 15
+        }
+    },
+    "selection_metric": "average_precision",
+    "best_cv_average_precision": 0.4334855261977536,
+    "selected_threshold": 0.6,
+    "highest_f1_threshold": 0.7,
+    "highest_f1": 0.4658004412846286,
+    "f1_tolerance": 0.005,
+    "threshold_selection_rule": "Highest recall among thresholds within 0.005 of the maximum F1 score",
+    "threshold_rule_retrospective": true,
+    "selected_threshold_metrics": {
+        "accuracy": 0.7784364159571113,
+        "precision": 0.35052488266274945,
+        "recall": 0.6919758107295682,
+        "f1": 0.4653325247624823
+    },
+    "random_state": 42,
+    "cv_folds": 5,
+    "search_iterations_per_model": 10,
+    "training_records": 202944,
+    "reserved_test_records": 50736,
+    "feature_names": [
+        "HighBP",
+        "HighChol",
+        "CholCheck",
+        "BMI",
+        "Smoker",
+        "Stroke",
+        "HeartDiseaseorAttack",
+        "PhysActivity",
+        "Fruits",
+        "Veggies",
+        "HvyAlcoholConsump",
+        "AnyHealthcare",
+        "NoDocbcCost",
+        "GenHlth",
+        "MentHlth",
+        "PhysHlth",
+        "DiffWalk",
+        "Sex",
+        "Age",
+        "Education",
+        "Income"
+    ],
+    "target_column": "Diabetes_binary"
+}
