@@ -173,11 +173,11 @@ No external AI API or personal medical information is required.
 ### Step 1 — Clone the Repository
 
 ```bash
-git clone <REPOSITORY_URL>
+git clone <https://github.com/armadev-code/ai-for-medicine-diabetes.git>
 cd ai-for-medicine-diabetes
 ```
 
-Replace `<REPOSITORY_URL>` with the GitHub repository URL.
+Replace `<https://github.com/armadev-code/ai-for-medicine-diabetes.git>` with the GitHub repository URL.
 
 ### Step 2 — Create a Virtual Environment
 
