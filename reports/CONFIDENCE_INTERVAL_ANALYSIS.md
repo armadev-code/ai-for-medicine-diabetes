@@ -233,4 +233,23 @@ Generated reports:
 
 ## 13. Future Improvements
 
-- Survey-design
+- Implement survey-design-aware bootstrap methods.
+- Incorporate BRFSS survey weights into statistical analyses.
+- Estimate confidence intervals for subgroup performance disparities.
+- Investigate uncertainty associated with model training and hyperparameter selection.
+- Apply multiple-comparison adjustments.
+- Evaluate alternative confidence interval estimation methods.
+- Investigate model calibration using independent datasets.
+- Conduct independent clinical validation.
+
+## 14. Conclusion
+
+DiaNexora's bootstrap analysis produced 470 valid confidence intervals covering overall and demographic subgroup performance across the 2015 and 2017 evaluation datasets.
+
+The results demonstrate similar aggregate discrimination across survey years while highlighting substantial demographic performance disparities, particularly among younger adult groups.
+
+The analysis strengthens the scientific transparency of the project by providing uncertainty estimates alongside point estimates.
+
+However, these findings remain conditional on the selected model, evaluation datasets, and statistical assumptions. They do not establish clinical validity or population-level generalizability.
+
+**DiaNexora is intended exclusively for research and educational purposes. It must not be used for medical diagnosis or clinical decision-making.**
