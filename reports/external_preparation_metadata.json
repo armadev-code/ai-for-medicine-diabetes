@@ -1,0 +1,51 @@
+{
+    "source": "CDC BRFSS 2017",
+    "source_url": "https://www.cdc.gov/brfss/annual_data/annual_2017.html",
+    "codebook_url": "https://www.cdc.gov/brfss/annual_data/2017/pdf/codebook17_llcp-v2-508.pdf",
+    "source_records": 450016,
+    "retained_records": 275854,
+    "excluded_records": 174162,
+    "retention_percentage": 61.298709379222075,
+    "feature_count": 21,
+    "target_column": "Diabetes_binary",
+    "target_definition": {
+        "0": "No reported diabetes, pregnancy-only diabetes or prediabetes",
+        "1": "Reported diabetes"
+    },
+    "negative_records": 236992,
+    "positive_records": 38862,
+    "duplicate_records": 26530,
+    "duplicate_feature_rows": 28336,
+    "duplicate_removal": false,
+    "missing_data_strategy": "Complete-case analysis",
+    "survey_weights_used": false,
+    "bmi_conversion": "Divide by 100 and round to integer",
+    "bmi_raw_range": [
+        1200,
+        9998
+    ],
+    "columns": [
+        "Diabetes_binary",
+        "HighBP",
+        "HighChol",
+        "CholCheck",
+        "BMI",
+        "Smoker",
+        "Stroke",
+        "HeartDiseaseorAttack",
+        "PhysActivity",
+        "Fruits",
+        "Veggies",
+        "HvyAlcoholConsump",
+        "AnyHealthcare",
+        "NoDocbcCost",
+        "GenHlth",
+        "MentHlth",
+        "PhysHlth",
+        "DiffWalk",
+        "Sex",
+        "Age",
+        "Education",
+        "Income"
+    ]
+}
