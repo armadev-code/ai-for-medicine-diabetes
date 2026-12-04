@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 import numpy as np
@@ -61,9 +62,78 @@ RANDOM_STATE = 42
 
 df = pd.read_csv(DATA_PATH)
 
-df = df.dropna(subset=FEATURE_COLS + [TARGET_COL]).copy()
+required_columns = FEATURE_COLS + [TARGET_COL]
+
+# Required column validation
+
+missing_columns = [
+    col for col in required_columns
+    if col not in df.columns
+]
+
+if missing_columns:
+    raise ValueError(f"Missing columns: {missing_columns}")
+
+# Missing value analysis
+
+print("\n--- Missing Values ---")
+print(df[required_columns].isnull().sum())
+
+initial_rows = len(df)
+
+df = df.dropna(subset=required_columns).copy()
+
+print(f"\nRemoved rows: {initial_rows - len(df)}")
+
+# Numeric data validation
+
+for column in required_columns:
+
+    if not pd.api.types.is_numeric_dtype(df[column]):
+        raise ValueError(f"Non-numeric column: {column}")
+
+    if not np.isfinite(df[column]).all():
+        raise ValueError(f"Non-finite values in {column}")
+
+# Target validation before conversion
+
+if set(df[TARGET_COL].unique()) != {0, 1}:
+    raise ValueError("Invalid target classes detected.")
 
 df[TARGET_COL] = df[TARGET_COL].astype(int)
+
+# Feature value validation
+
+feature_ranges = {
+    "BMI": (12, 98),
+    "MentHlth": (0, 30),
+    "PhysHlth": (0, 30),
+    "GenHlth": (1, 5),
+    "Age": (1, 13),
+    "Education": (1, 6),
+    "Income": (1, 8),
+}
+
+for feature in FEATURE_COLS:
+
+    if feature in feature_ranges:
+
+        minimum, maximum = feature_ranges[feature]
+
+        valid = (
+            df[feature].between(minimum, maximum)
+            & (df[feature] % 1 == 0)
+        )
+
+    else:
+        valid = df[feature].isin([0, 1])
+
+    if not valid.all():
+        raise ValueError(
+            f"Invalid values detected in {feature}"
+        )
+
+print("\nData validation completed successfully.")
 
 X = df[FEATURE_COLS]
 y = df[TARGET_COL]
@@ -91,7 +161,14 @@ y_test = y.iloc[test_idx]
 groups_train = groups.iloc[train_idx]
 groups_test = groups.iloc[test_idx]
 
-assert not set(groups_train).intersection(groups_test)
+# Data leakage check
+
+if set(groups_train).intersection(groups_test):
+    raise ValueError(
+        "Identical feature groups found in both splits."
+    )
+
+print("Feature-group separation check passed.")
 
 
 # 3. Evaluation function
@@ -105,10 +182,10 @@ def evaluate_model(name, y_true, y_pred, y_prob):
     print(f"Recall:    {recall_score(y_true, y_pred, zero_division=0):.4f}")
     print(f"F1 Score:  {f1_score(y_true, y_pred, zero_division=0):.4f}")
     print(f"ROC-AUC:   {roc_auc_score(y_true, y_prob):.4f}")
-    print(f"PR-AUC (AP): {average_precision_score(y_true, y_prob):.4f}")
+    print(f"Average Precision: {average_precision_score(y_true, y_prob):.4f}")
 
     print("\nConfusion Matrix:")
-    print(confusion_matrix(y_true, y_pred))
+    print(confusion_matrix(y_true, y_pred, labels=[0, 1]))
 
     print("\nClassification Report:")
     print(
@@ -238,12 +315,12 @@ for threshold in [0.30, 0.40, 0.50, 0.60, 0.70]:
     print(f"F1 Score:  {f1_score(y_train, threshold_pred, zero_division=0):.4f}")
 
 
-# 9. Error Analysis
+# 9. Error Analysis (Balanced Logistic Regression)
 
 results = X_test.copy()
 
 results["actual"] = y_test.values
-results["prob_1"] = balanced_prob
+results["model_score"] = balanced_prob
 results["pred"] = balanced_pred
 
 results["correct"] = (
@@ -251,17 +328,32 @@ results["correct"] = (
 )
 
 borderline = results[
-    (results["prob_1"] >= 0.40) &
-    (results["prob_1"] <= 0.60)
+    (results["model_score"] >= 0.40) &
+    (results["model_score"] <= 0.60)
 ]
 
 errors = results[~results["correct"]]
+
+false_positives = results[
+    (results["actual"] == 0) &
+    (results["pred"] == 1)
+]
+
+false_negatives = results[
+    (results["actual"] == 1) &
+    (results["pred"] == 0)
+]
+
+print("\n--- Balanced Logistic Regression Error Analysis ---")
 
 print(f"\nBorderline Cases: {len(borderline)}")
 print(borderline.head(8).to_string(index=False))
 
 print(f"\nMisclassified Cases: {len(errors)}")
 print(errors.head(8).to_string(index=False))
+
+print(f"\nFalse Positives: {len(false_positives)}")
+print(f"False Negatives: {len(false_negatives)}")
 
 
 # 10. Dataset Summary
@@ -282,3 +374,14 @@ print(y_train.value_counts(normalize=True))
 
 print("\nTesting Class Distribution:")
 print(y_test.value_counts(normalize=True))
+
+
+# 11. Scientific Limitations
+
+print("\n--- Scientific Limitations ---")
+
+print("- The target represents self-reported diabetes status.")
+print("- Model scores are not calibrated clinical probabilities.")
+print("- Classification does not establish medical causality.")
+print("- The model does not predict future diabetes onset.")
+print("- Results are intended for research and educational use.")
