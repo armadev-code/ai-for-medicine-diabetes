@@ -133,6 +133,15 @@ Consequently, internal and external disparity calculations do not always contain
 
 Minimum support criteria are heuristic and do not guarantee statistically reliable estimates.
 
+The minimum support criteria are:
+
+- At least 100 total records.
+- At least 30 positive records.
+- At least 30 negative records.
+
+A total of 58 subgroup results were evaluated,
+of which 56 met the minimum support criteria.
+
 ## 9. Temporal Consistency
 
 Similar demographic performance patterns were observed in the 2015 internal and 2017 external datasets.
@@ -197,7 +206,12 @@ Analysis metadata is available in:
 - Performance disparities do not independently establish discrimination.
 - Similar subgroup metrics do not establish fairness.
 - Subgroup prevalence differences may affect evaluation metrics.
-- Confidence intervals are not included in the current analysis.
+- Bootstrap confidence intervals for eligible subgroup
+  metrics are provided in the separate
+  [Confidence Interval Analysis](CONFIDENCE_INTERVAL_ANALYSIS.md).
+- Confidence intervals do not account for complex survey design.
+- Multiple comparison adjustments were not performed.
+- Formal statistical tests of subgroup differences were not performed.
 - Small subgroup sizes may produce unstable estimates.
 - Intersectional demographic groups were not evaluated.
 - Survey weights were not used.
@@ -214,12 +228,16 @@ Analysis metadata is available in:
 
 ## 13. Future Improvements
 
-- Estimate confidence intervals for subgroup metrics.
+## 13. Future Improvements
+
+- Estimate confidence intervals for subgroup performance disparities.
+- Investigate uncertainty using survey-aware statistical methods.
 - Evaluate intersectional demographic groups.
 - Investigate subgroup calibration.
 - Evaluate the impact of survey weighting.
 - Investigate potential sources of performance disparities.
 - Evaluate fairness-aware training methods using independent validation data.
+- Conduct formal statistical comparisons between subgroups.
 - Conduct independent clinical validation before considering real-world medical applications.
 
 ## 14. Conclusion
