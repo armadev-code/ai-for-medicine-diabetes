@@ -179,11 +179,11 @@ SHA-256 fingerprint verification ensures that the stored indices match the origi
 ### Step 1 — Clone the Repository
 
 ```bash
-git clone <https://github.com/armadev-code/ai-for-medicine-diabetes.git>
+git clone https://github.com/armadev-code/ai-for-medicine-diabetes.git
 cd ai-for-medicine-diabetes
 ```
 
-Replace `<https://github.com/armadev-code/ai-for-medicine-diabetes.git>` with the GitHub repository URL.
+
 
 ### Step 2 — Create a Virtual Environment
 
@@ -322,7 +322,7 @@ python -m unittest discover -s tests -v
 Recorded development-environment result:
 
 ```text
-Ran 132 tests in 29.553s
+Ran 144 tests in 30.988s
 
 OK
 ```
