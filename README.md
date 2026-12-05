@@ -94,6 +94,8 @@ The final model was fitted exclusively on the 2015 training partition. Model par
 
 ## 4. Evaluation and Results
 
+In practical classification terms, the external evaluation identified approximately 69 out of every 100 respondents with recorded diabetes, while missing approximately 31. Among every 100 respondents without recorded diabetes, approximately 21 were incorrectly classified as positive. These figures were calculated from the external confusion matrix using the fixed threshold of 0.60. They represent survey-based classification outcomes, not clinically validated diagnostic outcomes or monetary costs.
+
 Performance was measured using complementary classification, discrimination, and calibration metrics.
 
 | Metric | 2015 Internal | 2017 External |
