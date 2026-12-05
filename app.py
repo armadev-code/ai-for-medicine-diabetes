@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import hashlib
 import json
@@ -10,7 +11,7 @@ import shap
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from sklearn.model_selection import StratifiedGroupKFold
+
 from prediction_explainer import generate_local_explanation
 
 
@@ -22,6 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "models/diabetes_model.joblib"
 DATA_PATH = BASE_DIR / "data/diabetes_binary_health_indicators_BRFSS2015.csv"
+SPLIT_PATH = BASE_DIR / "models/research_split.npz"
 
 REPORT_DIR = BASE_DIR / "reports"
 FIGURE_DIR = REPORT_DIR / "figures"
@@ -330,58 +332,47 @@ def load_research_data():
 
 
 # ============================================================
-# 4. Research split reconstruction
+# 4. Research split loading and verification
 # ============================================================
 
 @st.cache_data(show_spinner=False)
-def reconstruct_split(
-    data_signature,
-    features,
-    target,
-    random_state,
+def load_research_split(
+    signature,
     expected_train_hash,
-    expected_test_hash
+    expected_test_hash,
+    expected_train_count,
+    expected_test_count
 ):
+    with np.load(signature[0], allow_pickle=False) as data:
+        train_idx = data["train_idx"]
+        test_idx = data["test_idx"]
 
-    df = load_csv(data_signature)
+    total_records = expected_train_count + expected_test_count
 
-    X = df[list(features)].astype("float64")
-    y = df[target].astype(int)
+    for indices, expected_hash, expected_count in [
+        (train_idx, expected_train_hash, expected_train_count),
+        (test_idx, expected_test_hash, expected_test_count)
+    ]:
+        if indices.ndim != 1 or indices.dtype.kind not in "iu":
+            raise ValueError("Invalid split indices.")
 
-    groups = pd.util.hash_pandas_object(
-        X,
-        index=False
-    )
+        if len(indices) != expected_count:
+            raise ValueError("Split record count mismatch.")
 
-    splitter = StratifiedGroupKFold(
-        n_splits=5,
-        shuffle=True,
-        random_state=random_state
-    )
+        if np.any(indices < 0) or np.any(indices >= total_records):
+            raise ValueError("Split index out of range.")
 
-    train_idx, test_idx = next(
-        splitter.split(X, y, groups)
-    )
+        digest = hashlib.sha256(
+            np.asarray(indices, dtype="<i8").tobytes()
+        ).hexdigest()
 
-    train_hash = hashlib.sha256(
-        np.asarray(train_idx, dtype="<i8").tobytes()
-    ).hexdigest()
+        if digest != expected_hash:
+            raise ValueError("Split fingerprint mismatch.")
 
-    test_hash = hashlib.sha256(
-        np.asarray(test_idx, dtype="<i8").tobytes()
-    ).hexdigest()
+    combined = np.concatenate([train_idx, test_idx])
 
-    if train_hash != expected_train_hash:
-        raise ValueError("Training split fingerprint mismatch.")
-
-    if test_hash != expected_test_hash:
-        raise ValueError("Test split fingerprint mismatch.")
-
-    train_groups = set(groups.iloc[train_idx])
-    test_groups = set(groups.iloc[test_idx])
-
-    if not train_groups.isdisjoint(test_groups):
-        raise ValueError("Feature-group overlap detected.")
+    if len(np.unique(combined)) != total_records:
+        raise ValueError("Split overlap or duplicate indices detected.")
 
     return train_idx, test_idx
 
@@ -777,17 +768,16 @@ def render_research_explorer():
 
         df = load_research_data()
 
-        train_idx, test_idx = reconstruct_split(
-            file_signature(DATA_PATH),
-            tuple(feature_names),
-            target_column,
-            artifact["random_state"],
+        train_idx, test_idx = load_research_split(
+            file_signature(SPLIT_PATH),
             artifact["split_fingerprints"][
                 "training_indices_sha256"
             ],
             artifact["split_fingerprints"][
                 "test_indices_sha256"
-            ]
+            ],
+            artifact["training_records"],
+            artifact["internal_test_records"]
         )
 
     source = st.selectbox(

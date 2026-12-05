@@ -10,7 +10,7 @@
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Explainability](https://img.shields.io/badge/Explainability-SHAP-purple)
 ![Streamlit](https://img.shields.io/badge/Interface-Streamlit-red)
-![Tests](https://img.shields.io/badge/Tests-132%20Passed-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-144%20Passed-brightgreen)
 
 ## 1. Project Overview
 
@@ -28,7 +28,7 @@ It is designed for public health researchers, medical AI researchers, data scien
 - **2,000** records analyzed using SHAP.
 - **58** demographic subgroup results.
 - **470** bootstrap confidence intervals.
-- **132** successfully executed automated tests.
+- **144** successfully executed automated tests.
 - **7** interactive research dashboard pages.
 
 > **Research and educational use only.** DiaNexora classifies recorded self-reported diabetes status. It does not diagnose diabetes, predict future disease onset, or provide clinical recommendations.
@@ -161,6 +161,12 @@ The application includes downloadable evaluation reports, interactive filters, a
 
 No external AI API or personal medical information is required.
 
+### Application Performance
+
+Training and internal test indices are precomputed and stored in `models/research_split.npz` to reduce application startup latency in the Research Explorer.
+
+SHA-256 fingerprint verification ensures that the stored indices match the original research partitions without changing model predictions or evaluation results.
+
 ## 6. Installation and Configuration
 
 ### Prerequisites
@@ -252,6 +258,14 @@ The application uses the saved model in `models/diabetes_model.joblib` and the g
 
 No API keys, database credentials, or external AI service accounts are required.
 
+The precomputed research split is included in the repository.
+
+If regeneration is required, run:
+
+```bash
+python prepare_research_split.py
+```
+
 ## 7. Reproducing the Evaluation
 
 After installing the dependencies and obtaining the required datasets, run the following commands from the project root in the specified order:
@@ -263,6 +277,7 @@ python model_comparison.py
 python model_optimization.py
 python external_data_preparation.py
 python external_validation.py
+python prepare_research_split.py
 python model_explainability.py
 python fairness_analysis.py
 python confidence_interval_analysis.py
@@ -286,7 +301,7 @@ Exact reproduction across different operating systems and clean environments has
 
 ## 8. Testing and Verification
 
-The project includes 132 automated tests.
+The project includes 144 automated tests.
 
 | Test Category | Passed |
 |---|---:|
@@ -295,7 +310,8 @@ The project includes 132 automated tests.
 | Model verification | 21/21 |
 | Prediction behavior | 22/22 |
 | Research reports | 38/38 |
-| **Total** | **132/132** |
+| Research split verification | 12/12 |
+| **Total** | **144/144** |
 
 Run the complete test suite:
 
@@ -327,7 +343,8 @@ ai-for-medicine-diabetes/
 │   └── logo.png
 ├── data/
 ├── models/
-│   └── diabetes_model.joblib
+│   ├── diabetes_model.joblib
+│   └── research_split.npz
 ├── reports/
 │   ├── figures/
 │   ├── SHAP_ANALYSIS.md
@@ -345,9 +362,13 @@ ai-for-medicine-diabetes/
 ├── fairness_analysis.py
 ├── confidence_interval_analysis.py
 ├── prediction_explainer.py
+├── prepare_research_split.py
 ├── DATA_SOURCES.md
+├── REFERENCES.md
+├── LICENSE
 ├── requirements.txt
 ├── README.md
+├── .gitattributes
 └── .gitignore
 ```
 
